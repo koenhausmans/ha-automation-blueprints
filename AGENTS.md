@@ -194,6 +194,10 @@ reintroduces a real failure.
 - **Start heating with `set_hvac_mode: heat`, then a separate `set_temperature`.** The
   hOn integration ignores `hvac_mode` inside `set_temperature`, and `climate.turn_on`
   resumes the previous mode instead of selecting heat. Stop with `set_hvac_mode: off`.
+- **Swing is always `off` when heating starts.** Right after `set_hvac_mode: heat`, a
+  separate `climate.set_swing_mode: off` is sent, only when the entity lists `off` in
+  `swing_modes` and is not already `off`. Never set swing on a running airco (that would
+  undo a manual change), and don't make it configurable without agreement.
 - **Never touch non-heating modes.** If the airco is not `heat` or `off`, the automation
   does nothing. Pause / season-off only switch the airco off when it is in `heat`.
 - **Presence only extends; it never starts heating outside a block.** Outside a block,
