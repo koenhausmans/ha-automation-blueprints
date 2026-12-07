@@ -196,7 +196,9 @@ but it uses only standard climate actions. Other heating such as Nest / CV is ne
   started; it never starts heating. Unknown or unavailable people never count as home. The
   grace period tolerates short Wi-Fi dropouts.
 - **Commands.** Heating starts with `climate.set_hvac_mode: heat` followed by a separate
-  `climate.set_temperature`, and stops with `set_hvac_mode: off`. Writes are skipped when
+  `climate.set_temperature`, and stops with `set_hvac_mode: off`. When heating starts,
+  swing is set to `off` (if the airco supports it), so the flap keeps the angle set in
+  the app or on the remote. Writes are skipped when
   the airco already has the target mode and setpoint. A failed cloud command is not
   retried; the next trigger re-applies the state.
 
