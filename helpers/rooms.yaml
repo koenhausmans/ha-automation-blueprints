@@ -1,0 +1,74 @@
+# Room helpers, created as UI helpers by scripts/ha_install.py (helpers target).
+# One light group per room (light.<room>_lights) and a sensor counting its lights that are on.
+
+group:
+  light:
+    - name: Living room lights
+      entities:
+        - light.living_room_ceiling
+        - light.living_room_globe
+        - light.living_room_standing
+        - light.dinnertable_left
+        - light.dinnertable_right
+      hide_members: false
+      all: false
+    - name: Kitchen lights
+      entities:
+        - light.kitchen_ceiling
+        - light.kitchen_lightstrip
+        - light.kitchen_lightstrip_top
+      hide_members: false
+      all: false
+    - name: Office lights
+      entities:
+        - light.office_ceiling
+        - light.office_desklight_light
+        - light.office_lightstrip
+      hide_members: false
+      all: false
+    - name: Bedroom lights
+      entities:
+        - light.bedroom_ceiling
+        - light.bedroom_standing
+      hide_members: false
+      all: false
+    - name: Hallway lights
+      entities:
+        - light.hallway_ceiling
+      hide_members: false
+      all: false
+    - name: Bathroom lights
+      entities:
+        - light.bathroom_mirror
+        - light.bathroom_spots
+      hide_members: false
+      all: false
+    - name: Toilet lights
+      entities:
+        - light.toilet_ceiling
+      hide_members: false
+      all: false
+
+template:
+  sensor:
+    - name: Living room lights on
+      state: "{{ state_attr('light.living_room_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Kitchen lights on
+      state: "{{ state_attr('light.kitchen_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Office lights on
+      state: "{{ state_attr('light.office_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Bedroom lights on
+      state: "{{ state_attr('light.bedroom_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Hallway lights on
+      state: "{{ state_attr('light.hallway_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Bathroom lights on
+      state: "{{ state_attr('light.bathroom_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
+    - name: Toilet lights on
+      state: "{{ state_attr('light.toilet_lights', 'entity_id') | select('is_state', 'on') | list | count }}"
+      unit_of_measurement: "on"
