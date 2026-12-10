@@ -1,4 +1,9 @@
-# Automation Blueprints (Home Assistant)
+# Home Assistant config
+
+My Home Assistant configuration: automation blueprints, dashboards, helpers and theme,
+installed with [`scripts/ha_install.py`](#install-via-script).
+
+## Blueprints
 
 A set of Home Assistant automation blueprints. The two lighting blueprints share the same
 sun-elevation–based brightness engine (sine curve, separate morning/evening minimums,
@@ -7,10 +12,10 @@ schedule are standalone.
 
 | Blueprint | What it does | Import |
 |---|---|---|
-| [Motion Light (multi-sensor)](blueprints/lighting/motion_light_multisensor.yaml) | Motion-activated lights for multiple sensors per room, with a cancellable off-delay, periodic brightness refresh while occupied, and optional manual-override protection | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fha-automation-blueprints%2Fmaster%2Fblueprints%2Flighting%2Fmotion_light_multisensor.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/ha-automation-blueprints/master/blueprints/lighting/motion_light_multisensor.yaml) |
-| [Switch Light + Scenes](blueprints/lighting/switch_light_scenes.yaml) | Lights driven by a Shelly button or Hue / Zigbee2MQTT dimmer: single press toggles, double / triple press cycle scenes, Hue up / down step brightness | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fha-automation-blueprints%2Fmaster%2Fblueprints%2Flighting%2Fswitch_light_scenes.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/ha-automation-blueprints/master/blueprints/lighting/switch_light_scenes.yaml) |
-| [Appliance done notifier](blueprints/appliances/washing_machine_done_notifier.yaml) | Repeating, acknowledgeable notification when a washing machine, dishwasher or dryer finishes, based on a power sensor | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fha-automation-blueprints%2Fmaster%2Fblueprints%2Fappliances%2Fwashing_machine_done_notifier.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/ha-automation-blueprints/master/blueprints/appliances/washing_machine_done_notifier.yaml) |
-| [Airco heating schedule](blueprints/climate/airco_heating_schedule.yaml) | Weekly comfort heating with an airco from a Schedule helper, with start thresholds and presence-only or presence-extended blocks | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fha-automation-blueprints%2Fmaster%2Fblueprints%2Fclimate%2Fairco_heating_schedule.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/ha-automation-blueprints/master/blueprints/climate/airco_heating_schedule.yaml) |
+| [Motion Light (multi-sensor)](blueprints/lighting/motion_light_multisensor.yaml) | Motion-activated lights for multiple sensors per room, with a cancellable off-delay, periodic brightness refresh while occupied, and optional manual-override protection | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fhome-assistant-config%2Fmaster%2Fblueprints%2Flighting%2Fmotion_light_multisensor.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/home-assistant-config/master/blueprints/lighting/motion_light_multisensor.yaml) |
+| [Switch Light + Scenes](blueprints/lighting/switch_light_scenes.yaml) | Lights driven by a Shelly button or Hue / Zigbee2MQTT dimmer: single press toggles, double / triple press cycle scenes, Hue up / down step brightness | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fhome-assistant-config%2Fmaster%2Fblueprints%2Flighting%2Fswitch_light_scenes.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/home-assistant-config/master/blueprints/lighting/switch_light_scenes.yaml) |
+| [Appliance done notifier](blueprints/appliances/washing_machine_done_notifier.yaml) | Repeating, acknowledgeable notification when a washing machine, dishwasher or dryer finishes, based on a power sensor | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fhome-assistant-config%2Fmaster%2Fblueprints%2Fappliances%2Fwashing_machine_done_notifier.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/home-assistant-config/master/blueprints/appliances/washing_machine_done_notifier.yaml) |
+| [Airco heating schedule](blueprints/climate/airco_heating_schedule.yaml) | Weekly comfort heating with an airco from a Schedule helper, with start thresholds and presence-only or presence-extended blocks | [![Import](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fkoenhausmans%2Fhome-assistant-config%2Fmaster%2Fblueprints%2Fclimate%2Fairco_heating_schedule.yaml) [raw](https://raw.githubusercontent.com/koenhausmans/home-assistant-config/master/blueprints/climate/airco_heating_schedule.yaml) |
 
 Click a badge for one-click import. To import manually, go to **Settings → Automations &
 Scenes → Blueprints → Import Blueprint** and paste the **raw** URL.
@@ -39,7 +44,7 @@ belong under lighting. All current blueprints are automations, so there is no se
 `automation/` level.
 
 The repository lives at
-[github.com/koenhausmans/ha-automation-blueprints](https://github.com/koenhausmans/ha-automation-blueprints).
+[github.com/koenhausmans/home-assistant-config](https://github.com/koenhausmans/home-assistant-config).
 
 ---
 
@@ -364,7 +369,7 @@ import a blueprint from a raw URL above. Detected updates show up as native `upd
 entities.
 
 > **Migration from previous URLs:** Home Assistant keys an imported blueprint by its
-> `source_url`. The repository is now `ha-automation-blueprints`, previously
+> `source_url`. The repository is now `home-assistant-config`, previously `ha-automation-blueprints`,
 > `ha-smart-lighting-blueprints` and originally `ha-motion-light-multisensor`.
 > Blueprints have also moved from the repository root into `blueprints/lighting/`,
 > `blueprints/appliances/` and `blueprints/climate/`. If you imported from either previous repository URL

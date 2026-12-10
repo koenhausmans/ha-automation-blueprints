@@ -28,7 +28,7 @@ from websockets.sync.client import connect
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG_FILE = Path(__file__).resolve().parent / ".ha-install.env"
-RAW_BASE = "https://raw.githubusercontent.com/koenhausmans/ha-automation-blueprints/master"
+RAW_BASE = "https://raw.githubusercontent.com/koenhausmans/home-assistant-config/master"
 GITHUB_USER = "koenhausmans"
 META_KEY = "x-meta"
 
