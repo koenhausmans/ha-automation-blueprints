@@ -1,0 +1,44 @@
+# ULM look for Bubble Card dashboards. Copy to /config/themes/ by hand (see README).
+ULM Bubble:
+  modes:
+    light:
+      # Page and native cards: ULM's soft grey canvas, white cards
+      primary-background-color: "#EFEFEF"
+      lovelace-background: "#EFEFEF"
+      card-background-color: "#FFFFFF"
+      ha-card-background: "#FFFFFF"
+      ha-card-border-radius: "20px"
+      ha-card-border-width: "0px"
+      ha-card-box-shadow: "0 2px 10px rgba(0, 0, 0, 0.05)"
+      primary-text-color: "#212121"
+      secondary-text-color: "#727272"
+      primary-color: "#F4B400"
+
+      # Bubble Card variables
+      bubble-main-background-color: "#FFFFFF"
+      bubble-secondary-background-color: "#F2F2F2"
+      bubble-pop-up-background-color: "rgba(239, 239, 239, 0.96)"
+      bubble-accent-color: "#F4B400"
+      bubble-border-radius: "20px"
+      bubble-icon-border-radius: "50%"
+      bubble-button-border-radius: "20px"
+
+    dark:
+      primary-background-color: "#1C1C1E"
+      lovelace-background: "#1C1C1E"
+      card-background-color: "#2C2C2E"
+      ha-card-background: "#2C2C2E"
+      ha-card-border-radius: "20px"
+      ha-card-border-width: "0px"
+      ha-card-box-shadow: "none"
+      primary-text-color: "#F2F2F2"
+      secondary-text-color: "#9A9A9E"
+      primary-color: "#F4B400"
+
+      bubble-main-background-color: "#2C2C2E"
+      bubble-secondary-background-color: "#3A3A3C"
+      bubble-pop-up-background-color: "rgba(28, 28, 30, 0.96)"
+      bubble-accent-color: "#F4B400"
+      bubble-border-radius: "20px"
+      bubble-icon-border-radius: "50%"
+      bubble-button-border-radius: "20px"

@@ -1,0 +1,16 @@
+ulm_icon:
+  name: ULM icon
+  version: v1.0
+  creator: koenhausmans
+  description: |
+    UI Lovelace Minimalist look for the main icon: a round grey container that turns
+    amber while the card's entity is on. Colors come from the ULM Bubble theme.
+  code: |
+    .bubble-icon-container {
+      background: ${state === 'on'
+        ? 'rgba(244, 180, 0, 0.18)'
+        : 'var(--bubble-secondary-background-color)'} !important;
+    }
+    .bubble-icon {
+      color: ${state === 'on' ? 'var(--bubble-accent-color)' : 'var(--secondary-text-color)'} !important;
+    }
