@@ -3,10 +3,10 @@
 # requires-python = ">=3.11"
 # dependencies = ["websockets>=12", "pyyaml>=6"]
 # ///
-"""Install blueprints and dashboards from this repository into Home Assistant.
+"""Install blueprints, helpers, Bubble Card modules and dashboards into Home Assistant.
 
-Uses the Home Assistant WebSocket API with a long-lived access token. The URL and
-token are asked on first run and stored in scripts/.ha-install.env (gitignored).
+Uses the Home Assistant WebSocket and REST APIs with a long-lived access token. The URL
+and token are asked on first run and stored in scripts/.ha-install.env (gitignored).
 """
 
 from __future__ import annotations
@@ -19,6 +19,8 @@ import json
 import os
 import ssl
 import sys
+import urllib.error
+import urllib.request
 from contextlib import ExitStack
 from pathlib import Path
 from urllib.parse import urlparse
@@ -95,6 +97,7 @@ class HAClient:
         parsed = urlparse(config["HA_URL"])
         scheme = "wss" if parsed.scheme == "https" else "ws"
         self.uri = f"{scheme}://{parsed.netloc}{parsed.path.rstrip('/')}/api/websocket"
+        self.base = f"{parsed.scheme}://{parsed.netloc}{parsed.path.rstrip('/')}/api"
         self.token = config["HA_TOKEN"]
         self.ssl = None
         if scheme == "wss":
@@ -137,6 +140,22 @@ class HAClient:
             error = msg.get("error", {})
             raise HAError(f"{type_}: {error.get('code')}: {error.get('message')}")
         return msg.get("result")
+
+    def rest(self, method: str, path: str, body: dict | None = None):
+        # config flows are only exposed over REST, not WebSocket
+        request = urllib.request.Request(
+            f"{self.base}/{path}",
+            method=method,
+            data=None if body is None else json.dumps(body).encode(),
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, context=self.ssl, timeout=30) as response:
+                return json.loads(response.read() or "null")
+        except urllib.error.HTTPError as err:
+            raise HAError(f"{method} {path}: {err.code}: {err.read().decode()[:300]}") from err
+        except urllib.error.URLError as err:
+            raise HAError(f"{method} {path}: {err.reason}") from err
 
 
 # --- blueprints ------------------------------------------------------------
@@ -187,6 +206,124 @@ def find_blueprint_path(blueprints: dict[str, dict], source_url: str) -> str | N
         if info.get("metadata", {}).get("source_url") == source_url:
             return path
     return None
+
+
+# --- helpers ---------------------------------------------------------------
+# helpers/*.yaml: {handler: {step: [{name: ..., <form fields>}]}}, e.g. group → light.
+# Entries are matched by domain + title. Helpers removed from the repo are never deleted.
+
+
+def install_helpers(ha: HAClient, files: list[Path], dry_run: bool, yes: bool) -> list:
+    results = []
+    entries = ha.rest("GET", "config/config_entries/entry")
+    for file in files:
+        name = file.relative_to(REPO)
+        try:
+            data = yaml.safe_load(file.read_text()) or {}
+            items = [
+                (handler, step, item)
+                for handler, steps in data.items()
+                for step, step_items in steps.items()
+                for item in step_items
+            ]
+        except (AttributeError, yaml.YAMLError) as err:
+            results.append((name, f"FAILED: {err}"))
+            continue
+        for handler, step, item in items:
+            label = f"{name} [{handler}.{step}] {item.get('name')}"
+            try:
+                entry = next(
+                    (e for e in entries if e["domain"] == handler and e["title"] == item["name"]),
+                    None,
+                )
+                if entry is None:
+                    if not dry_run:
+                        create_helper(ha, handler, step, item)
+                    results.append((label, "created"))
+                else:
+                    results.append((label, update_helper(ha, entry, item, label, dry_run, yes)))
+            except (HAError, KeyError, TypeError) as err:
+                results.append((label, f"FAILED: {err}"))
+    return results
+
+
+def finish_flow(ha: HAClient, path: str, flow_id: str, data: dict) -> None:
+    result = ha.rest("POST", f"{path}/{flow_id}", data)
+    if result.get("type") != "create_entry":
+        ha.rest("DELETE", f"{path}/{flow_id}")
+        raise HAError(f"flow did not finish: {result.get('errors') or result}")
+
+
+def create_helper(ha: HAClient, handler: str, step: str, item: dict) -> None:
+    path = "config/config_entries/flow"
+    flow = ha.rest("POST", path, {"handler": handler})
+    if flow.get("type") == "menu":
+        flow = ha.rest("POST", f"{path}/{flow['flow_id']}", {"next_step_id": step})
+    finish_flow(ha, path, flow["flow_id"], item)  # aborts the flow itself on failure
+
+
+def update_helper(ha: HAClient, entry: dict, item: dict, label: str, dry_run: bool, yes: bool) -> str:
+    path = "config/config_entries/options/flow"
+    flow = ha.rest("POST", path, {"handler": entry["entry_id"]})
+    wanted = {k: v for k, v in item.items() if k != "name"}  # name is the title, not an option
+    try:
+        fields = {f["name"]: f for f in flow.get("data_schema", []) if "name" in f}
+        live = {
+            k: fields[k].get("description", {}).get("suggested_value", fields[k].get("default"))
+            for k in wanted
+            if k in fields
+        }
+        if live == wanted:
+            return "unchanged"
+        if not yes:
+            show_diff(live, wanted, label)
+            if dry_run or input(f"Update helper '{item['name']}'? [y/N]: ").strip().lower() not in ("y", "yes"):
+                return "skipped (differs from Home Assistant)"
+        if dry_run:
+            return "updated"
+        flow_id, flow = flow["flow_id"], None  # finish_flow closes it either way
+        finish_flow(ha, path, flow_id, wanted)
+        return "updated"
+    finally:
+        if flow and flow.get("type") == "form":
+            ha.rest("DELETE", f"{path}/{flow['flow_id']}")
+
+
+# --- bubble card modules ---------------------------------------------------
+# bubble-modules/<id>.yaml holds {<id>: {name, version, description, code, ...}}, the same
+# per-module file Bubble Card Tools writes from the module editor.
+
+
+def install_modules(ha: HAClient, files: list[Path], dry_run: bool, yes: bool) -> list:
+    results = []
+    for file in files:
+        name = file.relative_to(REPO)
+        try:
+            content = file.read_text()
+            local = yaml.safe_load(content) or {}
+            if list(local) != [file.stem]:
+                raise HAError(f"top-level key must be the module id '{file.stem}'")
+            try:
+                live_content = (ha.call("bubble_card_tools/read_module", name=file.name) or {}).get("content")
+            except HAError:
+                live_content = None
+            live = yaml.safe_load(live_content) if live_content else None
+            if live == local:
+                results.append((name, "unchanged"))
+                continue
+            if live is not None and not yes:
+                show_diff(live, local, f"bubble-modules/{file.name}")
+                if dry_run or input(f"Overwrite module '{file.stem}'? [y/N]: ").strip().lower() not in ("y", "yes"):
+                    results.append((name, "skipped (differs from Home Assistant)"))
+                    continue
+            if not dry_run:
+                result = ha.call("bubble_card_tools/write_module", name=file.name, content=content)
+                if isinstance(result, dict) and result.get("status") == "error":
+                    raise HAError(result.get("error"))
+            results.append((name, "created" if live is None else "updated"))
+        except (HAError, AttributeError, yaml.YAMLError) as err:
+            results.append((name, f"FAILED: {err}"))
+    return results
 
 
 # --- dashboards ------------------------------------------------------------
@@ -264,7 +401,10 @@ def select_files(directory: str, filters: list[str]) -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "target", nargs="?", default="all", choices=("all", "blueprints", "dashboards")
+        "target",
+        nargs="?",
+        default="all",
+        choices=("all", "blueprints", "helpers", "modules", "dashboards"),
     )
     parser.add_argument("files", nargs="*", help="only install these files (path, name or stem)")
     parser.add_argument("--dry-run", action="store_true", help="show what would change")
@@ -285,6 +425,14 @@ def main() -> int:
                     if not args.dry_run:
                         ha.call("call_service", domain=domain, service="reload")
                     results.append((f"{domain}.reload", "called"))
+            if args.target in ("all", "helpers"):
+                results += install_helpers(
+                    ha, select_files("helpers", args.files), args.dry_run, args.yes
+                )
+            if args.target in ("all", "modules"):
+                results += install_modules(
+                    ha, select_files("bubble-modules", args.files), args.dry_run, args.yes
+                )
             if args.target in ("all", "dashboards"):
                 results += install_dashboards(
                     ha, select_files("dashboards", args.files), args.dry_run, args.yes

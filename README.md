@@ -29,6 +29,14 @@ Scenes → Blueprints → Import Blueprint** and paste the **raw** URL.
 ├── README.md
 ├── scripts/
 │   └── ha_install.py                # install into Home Assistant (uv)
+├── dashboards/
+│   └── home-bubble.yaml             # ULM-style Bubble Card dashboard
+├── helpers/
+│   └── rooms.yaml                   # light group + "lights on" sensor per room
+├── bubble-modules/
+│   └── ulm_icon.yaml                # shared Bubble Card icon style
+├── themes/
+│   └── ulm-bubble.yaml              # copied to /config/themes by hand
 └── blueprints/
     ├── lighting/
     │   ├── motion_light_multisensor.yaml
@@ -329,14 +337,15 @@ brightening during civil twilight.
 
 ## Install via script
 
-`scripts/ha_install.py` pushes the blueprints in your local checkout (and dashboards in
-`dashboards/`, if any) straight into Home Assistant. It needs [uv](https://docs.astral.sh/uv/)
-and a long-lived access token of an admin user (**Profile → Security**).
+`scripts/ha_install.py` pushes the blueprints, helpers, Bubble Card modules and dashboards
+in your local checkout straight into Home Assistant, in that order. It needs
+[uv](https://docs.astral.sh/uv/) and a long-lived access token of an admin user
+(**Profile → Security**).
 
 ```bash
-scripts/ha_install.py                   # blueprints + dashboards
-scripts/ha_install.py blueprints        # only blueprints
-scripts/ha_install.py dashboards home-overview.yaml
+scripts/ha_install.py                   # everything
+scripts/ha_install.py blueprints        # only blueprints (also: helpers, modules, dashboards)
+scripts/ha_install.py dashboards home-bubble.yaml
 scripts/ha_install.py --dry-run         # show what would change
 scripts/ha_install.py --reconfigure     # enter URL / token again
 ```
@@ -350,6 +359,28 @@ hyphen) holds the dashboard config, with an optional top-level `x-meta:` block
 (`title`, `icon`, `show_in_sidebar`, `require_admin`) used when creating it. The repo
 version replaces the whole dashboard; when the live config differs, the script shows a
 diff and asks before overwriting (`--yes` skips the question).
+
+Helpers in `helpers/*.yaml` are UI helpers created through their config flow
+(`<integration>: <type>: [form fields]`, e.g. `group: light:`). They are matched by
+integration and name; a changed helper goes through its options flow after a diff and
+confirmation. Helpers removed from the repo are never deleted from Home Assistant.
+
+Bubble Card modules in `bubble-modules/<id>.yaml` are written through
+[Bubble Card Tools](https://github.com/Clooos/Bubble-Card-Tools), which must be installed.
+
+### Dashboard theme
+
+Themes must be files on Home Assistant, so `themes/ulm-bubble.yaml` is installed by hand:
+
+1. Copy it to `/config/themes/ulm-bubble.yaml` (Samba, File editor or SSH add-on).
+2. Make sure `configuration.yaml` loads the folder, then restart once:
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+3. After later changes, run the **Frontend: Reload themes** action.
+
+The `home-bubble` dashboard selects the theme itself; Bubble Card v3.4+ is required.
 
 ## Optional: update notifications
 
